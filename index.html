@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Janaa | Sujal & Amiti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --p-pink: #ffafbd; --s-pink: #ffc3a0; --accent: #ff4d6d; }
+        body { font-family: 'Quicksand', sans-serif; background: #fdf6f6; color: #4a4a4a; overflow-x: hidden; touch-action: manipulation; }
+        .handwritten { font-family: 'Dancing Script', cursive; }
+        .doodle { font-family: 'Gochi Hand', cursive; }
+        
+        /* Layout & Cards */
+        .page-container { display: none; min-height: 100vh; width: 100%; max-width: 420px; margin: 0 auto; padding: 20px; animation: slideUp 0.5s ease-out; }
+        .active-page { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .notebook-card {
+            background: #fff;
+            background-image: radial-gradient(#f0f0f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(255, 182, 193, 0.3);
+            border: 1px solid #ffe4e1;
+            width: 100%; padding: 25px; position: relative;
+        }
+
+        .premium-btn {
+            background: linear-gradient(135deg, var(--p-pink), var(--s-pink));
+            color: white; padding: 15px; border-radius: 50px;
+            font-weight: 700; width: 100%; transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 175, 189, 0.4);
+            text-align: center; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .premium-btn:active { transform: scale(0.96); opacity: 0.9; }
+
+        /* Custom Animations */
+        .heart-pulse { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        
+        .floating { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* Realistic Kiss Art Styles */
+        #kissCanvas { background: white; border: 2px dashed #ffc0cb; border-radius: 15px; cursor: crosshair; position: relative; overflow: hidden; }
+        
+        .kiss-mark {
+            position: absolute; pointer-events: none;
+            width: 70px; height: 50px;
+            transform: translate(-50%, -50%);
+            /* Using a mask-image with a base64 encoded smooth lip shape for realism */
+            mask-image: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDYwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0xMCAzMCBDIDEwIDEwLCA0NSAxMCwgNTAgMjUgQyA1NSAxMCwgOTAgMTAsIDkwIDMwIEMgOTAgNTAsIDU1IDU1LCA1MCA0NSBDIDQ1IDU1LCAxMCA1MCwgMTAgMzAiIGZpbGw9ImJsYWNrIi8+PC9zdmc+');
+            -webkit-mask-image: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDYwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0xMCAzMCBDIDEwIDEwLCA0NSAxMCwgNTAgMjUgQyA1NSAxMCwgOTAgMTAsIDkwIDMwIEMgOTAgNTAsIDU1IDU1LCA1MCA0NSBDIDQ1IDU1LCAxMCA1MCwgMTAgMzAiIGZpbGw9ImJsYWNrIi8+PC9zdmc+');
+            mask-size: contain; -webkit-mask-size: contain;
+            mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+            mask-position: center; -webkit-mask-position: center;
+        }
+        .kiss-mark::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle, var(--kiss-color) 30%, transparent 80%);
+            opacity: 0.8;
+        }
+
+        /* Scanner */
+        .scan-line { position: absolute; width: 100%; height: 4px; background: var(--accent); top: 0; animation: scan 2s linear infinite; box-shadow: 0 0 15px var(--accent); z-index: 10; }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+
+        /* Progress Bar */
+        .progress-container { width: 100%; height: 8px; background: #eee; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+        .stamp-approved {
+            border: 4px solid #cc0000; color: #cc0000; padding: 5px 15px;
+            border-radius: 10px; font-weight: 900; text-transform: uppercase;
+            transform: rotate(-15deg); display: inline-block;
+            animation: stampIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes stampIn { from { transform: scale(3) rotate(0deg); opacity: 0; } to { transform: scale(1) rotate(-15deg); opacity: 1; } }
+
+        /* Input Styling */
+        .legal-input { width: 100%; border-bottom: 1px solid #ddd; padding: 4px; background: transparent; outline: none; font-size: 11px; }
+        .legal-input:focus { border-color: var(--p-pink); }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page-container active-page">
+        <div class="notebook-card text-center">
+            <div class="text-5xl mb-4">🔒</div>
+            <h1 class="text-2xl font-bold mb-2">Our Secret Place</h1>
+            <p class="text-sm text-gray-400 mb-6">Enter password to see Bobuuu's heart</p>
+            <input type="password" id="passCode" placeholder="Hint: Bobuuu's nickname for you" class="w-full border-b-2 border-pink-200 p-3 text-center outline-none mb-6 rounded-lg bg-pink-50">
+            <button onclick="unlockVault()" class="premium-btn">Unlock Diary</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page-container">
+        <div class="notebook-card">
+            <h2 class="handwritten text-3xl text-pink-500 mb-4 text-center">Welcome, My Janaa</h2>
+            <div class="text-sm space-y-3 text-gray-600 leading-relaxed">
+                <p class="flex items-center gap-2">💖 <b>Unlock:</b> Your private memories.</p>
+                <p class="flex items-center gap-2">💋 <b>Kiss Day:</b> Virtual celebration.</p>
+                <p class="flex items-center gap-2">📸 <b>Photo Booth:</b> Capturing your smile.</p>
+                <p class="flex items-center gap-2">🎨 <b>Kiss Art:</b> Create your lip print.</p>
+                <p class="flex items-center gap-2">⚖️ <b>Legal:</b> Official Love verification.</p>
+            </div>
+            <button onclick="nextPage(3)" class="premium-btn mt-8">Start Our Journey 💕</button>
+        </div>
+    </div>
+
+    <div id="page3" class="page-container">
+        <div class="notebook-card text-center">
+            <h1 class="handwritten text-4xl text-pink-500 mb-6">Happy Kiss Day, Janaa 💋</h1>
+            <div class="text-6xl mb-6 heart-pulse">❤️</div>
+            <p class="italic text-gray-600 mb-8 px-4">"Janaa sirf 2 saal aur hai phir yah sab distance work out ho jayenge janaa lekin tab tak hum sath rahenge na plss "</p>
+            <button onclick="nextPage(4)" class="premium-btn">Next Step ➜</button>
+        </div>
+    </div>
+
+    <div id="page4" class="page-container">
+        <div class="notebook-card text-center">
+            <h2 class="text-xl font-bold mb-8">Distance But Forever Close</h2>
+            <div class="flex justify-between items-center px-4 mb-10 relative">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mb-2">📍</div>
+                    <span class="text-[10px] font-bold">ABU ROAD</span>
+                </div>
+                <div class="flex-1 border-t-2 border-dashed border-pink-300 relative mx-2">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 floating">✈️</div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mb-2">📍</div>
+                    <span class="text-[10px] font-bold">PUNJAB</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-500 italic mb-8 px-2">"700+ km jayada vala distance bhi jana aap feel nhi hone deteaur janaa yaad rakhna na ki Distance is temporary."</p>
+            <button onclick="nextPage(5)" class="premium-btn">Open My Letter ✉️</button>
+        </div>
+    </div>
+
+    <div id="page5" class="page-container">
+        <div class="notebook-card max-h-[80vh] overflow-y-auto">
+            <h3 class="handwritten text-3xl text-pink-600 mb-4 border-b pb-2">My type of kiss 💋...</h3>
+            <div id="letterText" class="doodle text-blue-600 leading-7 text-lg">
+                Happy Kiss Day, meri Janaa 🌷♥️<br>        
+Janaa apko pata hai aaj ka din mere liye sirf Kiss Day nahi hai yeh voh memory ka din hai janaa jo mere dil mein permanent save ho chuka aur humesha rahega na janaa 🥺💗 <br><br>
+yaad janaa hum jab 13 October 2025 ko pehli baar jab hum itne close aaye the mujhe naa janaa sacchii boluna tab hi lag gaya tha janaa ki abh yeh kahi nhi jane vali yeh meri real valii janaa hai yeh vo janaa hai jo mere sath aagar aaj itna risk lekar yeh pe hai tho yeh mere liye kuch bhi kar sakti hai yeh meri janaa yeh meri safe place hai aur mera real ghr hai🏠♥️ aur janaa sacchi boluna tab mujhe esa proud hua na ki yrr sujuuu tujhe teriiii janaaaaaaa mil gayiii hnn same vesa hi laga jesa apko muhje pehli baar dekh kar laga hoga<br><br><b>Luvvvvvv youuuu meri blueberry 🫐🧿🌷 </b><br><br>Janaa me tabhi samajh aa gaya tha ki tu sirf meri girlfriend nahi hai janaa tu meri safe place hai aur phir janaa yaad hai jab hum hotel jaa rahe the aur raaste me jatin dikha tha ayyy janaa choro choro yrr aacha moment hai yaad hai janaa voh 2:00 pm ka moment stairs ki chotii chotii space me tuition ke side mein jab humara pehla kiss hua hyyyyyyy janaaaa🧿💋 <br><br>
+Janaa sach bolu? Woh kiss sirf ek kiss nahi thi janaa voh meri heartbeat ka restart button tha jab mene phir se jeena shuru Kara tha janaa mere hath apko milne pe kaapne lagethe janaa dekhle itni faati hai 😭😭😭 Uss moment mein time ruk gaya tha janaa baccha litreally. Naa duniya ki awaaz aa rahi thi na kisi aur cheez ka hosh tha bas tu thi aur main tha janaa 🥺💞
+<br><br>
+Mera Babuuuu mera bachaaaa mera babeee mera betuuu meri chickudiii meriii shemdiiii rasgulla peppa pig rasmalai chikudii babee mera betuuu mera payara golluuu moluuuu tinguuuu pinguuu chotuuu chottuu babe mera momos mera Bandar mera mommy mera sujuuu pujuuu mera luyyy duvyyy mera wiffeyyyyyyy mera dhokala meri bagooo meri janaa🫐🌸 <br><br>
+Us din jab maine janaa apko softly hold kiya tha na mujhe laga jaise puri duniya mil gayi ho mujhe kese na lagta jab meri duniya mere hatho me thii haina janaa🧿🫐🌷♥️ aur aaj jab distance beech mein haina janaa voh memory hi mujhe roz smile karwati hai 🥺✨ Kabhi kabhi main aankhein band karta hoon aur woh 2 baje wala moment dobara feel karne lag jata hun janaa vo tera sharmaana tera paas aana aur phir woh soft sa<br><br> mmmmmmmhhhhhhhhwwwwwwwaaaaaaaaaaa 💋💗<br><br>
+Chotu chotu sa babeeeeee… mmmmmmmhhhhhhhhwwwwwwwaaaaaaaaaaa 💋♥️ <br><br>
+Happy Kiss Day meri jaan ♥️🫐🌷💗
+Distance temporary hai janaa yaad rakhna misunderstanding aayengi roz roz aayegi mushkil aayegi har din aayengi sath me rooyemge hasenge ladenge lekin sab sath me karne janaa koi kisi ko nhi chorega na janaa tu tension mtt le na janaa sujuu pujuuu name hai ese hi nhi jane vala hun aur yaad rakhna misunderstanding ho chahe distance vo janaa jo pyaar 24.Dec.2024 ke din feel hua tha na janaa voh hamesha lifetime permanent hai janaa bobuu hun Sujal Lakhara nhi.<br><br>
+Jab dobara milenge na Janaa humna phir se wahi stairs wala moment recreate karenge aur janaa. record bhi todenge lekin iss baar thoda aur tightly aur new record ke sath hee heeee 😁❤️💗
+<br<br>
+Khud se likha hai banaya hai GPT nhi haina janaa 
+Bobuuuu 🧿💗            </div>
+            <button onclick="nextPage(6)" class="premium-btn mt-6">See My Nicknames ➜</button>
+        </div>
+    </div>
+
+    <div id="page6" class="page-container">
+        <div class="notebook-card text-center">
+            <h2 class="text-xl font-bold mb-6">What I Call My World</h2>
+            <div class="flex flex-wrap justify-center gap-3 mb-8" id="bubbleContainer"> 
+                </div>
+            <button onclick="nextPage(7)" class="premium-btn">Seal The Bond 💍</button>
+        </div>
+    </div>
+
+    <div id="page7" class="page-container">
+    <div class="notebook-card max-h-[90vh] overflow-y-auto">
+        <h2 class="font-bold text-center mb-4">Love Verification Questions 💌</h2>
+        <div id="allQuestions" class="space-y-3 text-sm"></div>
+        <button onclick="submitAllAnswers()" class="premium-btn mt-6">Submit Answers ❤️</button>
+    </div>
+</div>        </div>
+        </div>
+    </div>
+
+    <div id="page8" class="page-container">
+        <div class="notebook-card text-center">
+            <div class="text-5xl mb-4">✨</div>
+            <h2 class="text-2xl font-bold mb-4">Fix Your Hair, Janaa!</h2>
+            <p class="text-sm mb-8 text-gray-500 px-4">Ready for 3 special snaps for our certificate?</p>
+            <button onclick="startCamera()" class="premium-btn">Open Booth 📸</button>
+        </div>
+    </div>
+
+    <div id="page9" class="page-container">
+        <div class="notebook-card flex flex-col items-center">
+            <div class="relative w-full rounded-2xl overflow-hidden shadow-inner bg-black mb-4">
+                <video id="webcam" autoplay playsinline class="w-full"></video>
+                <div id="shutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity"></div>
+                <div class="absolute top-2 right-2 bg-pink-500 text-white px-2 py-1 rounded-full text-xs font-bold" id="photoCounter">0/3</div>
+            </div>
+            <canvas id="camCanvas" class="hidden"></canvas>
+            <button id="captureBtn" onclick="takePhoto()" class="w-16 h-16 bg-white border-4 border-pink-400 rounded-full shadow-lg flex items-center justify-center">
+                <div class="w-12 h-12 bg-pink-500 rounded-full"></div>
+            </button>
+            <div id="boothGallery" class="flex gap-2 mt-4"></div>
+            <button id="boothNext" class="hidden premium-btn mt-4" onclick="nextPage(10)">Choose Your Tint 💄</button>
+        </div>
+    </div>
+
+    <div id="page10" class="page-container">
+        <div class="notebook-card text-center">
+            <h2 class="text-xl font-bold mb-6">Choose Your Kiss Tint 💄</h2>
+            <div class="grid grid-cols-3 gap-4 mb-8" id="tintGrid">
+                </div>
+            <button onclick="nextPage(11)" class="premium-btn">Go to Kiss Canvas</button>
+        </div>
+    </div>
+
+    <div id="page11" class="page-container">
+        <div class="notebook-card text-center relative h-[90vh] flex flex-col justify-between">
+            <div>
+                <h2 class="handwritten text-2xl text-pink-500 mb-2">Leave your kisses here...</h2>
+                <p class="text-[10px] text-gray-400 mb-4">Tap on the white paper</p>
+            </div>
+            <div id="kissCanvas" class="w-full flex-1 mb-6" onclick="placeKiss(event)">
+                </div>
+            <button onclick="nextPage(12)" class="premium-btn">Proceed to Verification ⚖️</button>
+        </div>
+    </div>
+
+    <div id="page12" class="page-container">
+        <div class="notebook-card max-h-[90vh] overflow-y-auto">
+            <h2 class="text-center font-bold uppercase tracking-widest border-b pb-2 mb-4">Love Verification</h2>
+            <div class="space-y-3 text-[10px] text-gray-700">
+                <p class="italic text-center text-gray-400 mb-4">"Official verification of eternal togetherness"</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="font-bold">Bride Full Name:</label><input type="text" class="legal-input" value="Amiti Sharma"></div>
+                    <div><label class="font-bold">Groom Full Name:</label><input type="text" class="legal-input" value="Sujal Lakhara"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="font-bold">Proposed Date:</label><input type="date" class="legal-input" value="2024-12-24"></div>
+                    <div><label class="font-bold">Verification Place:</label><input type="text" class="legal-input" placeholder="e.g., Virtual Court"></div>
+                </div>
+                <div class="border-t pt-3">
+                    <label class="font-bold block mb-1">Declaration:</label>
+                    <p class="text-[9px] bg-gray-50 p-2 rounded leading-relaxed border">I hereby declare that I, <b>Amiti Sharma</b>, formally accept that <b>Sujal Lakhara</b> holds the exclusive right to my smiles, my tease, and all my future kisses. I promise to suffer his jokes and support his 'janaa' obsession forever.</p>
+                </div>
+                <div><label class="font-bold">Digital Signature (Draw below):</label>
+                    <canvas id="sigPad" class="w-full h-20 border bg-gray-50 rounded-lg mt-1 cursor-crosshair"></canvas>
+                </div>
+                <div class="flex items-center gap-4 mt-4 border-t pt-3">
+                    <div id="thumbScanner" class="w-14 h-16 border-2 border-pink-200 rounded-lg flex items-center justify-center relative overflow-hidden" onmousedown="startThumbScan()" onmouseup="endThumbScan()" ontouchstart="startThumbScan()" ontouchend="endThumbScan()">
+                        <i data-lucide="fingerprint" class="text-pink-200"></i>
+                        <div id="scanLineSig" class="hidden scan-line"></div>
+                    </div>
+                    <span class="text-[9px] text-gray-400 leading-tight">Press & hold thumb to verify identity (Amiti)</span>
+                </div>
+            </div>
+            <button onclick="verifyLegalPaper()" class="premium-btn mt-6">Verify Partnership</button>
+        </div>
+    </div>
+
+    <div id="page13" class="page-container">
+        <div class="notebook-card text-center">
+            <div class="text-5xl mb-4 floating">♥️</div>
+            <h2 class="text-xl font-bold mb-6">Scanning your information...</h2>
+            <div class="progress-container"><div id="scanProgress" class="progress-bar" style="width: 0%;"></div></div>
+            <p class="text-xs text-gray-400 animate-pulse">Checking compatibility with Bobuuu...</p>
+        </div>
+    </div>
+
+    <div id="page14" class="page-container">
+        <div class="notebook-card text-center">
+            <h2 class="text-xl font-bold mb-2">Bobuuu's Lip Laboratory 💋</h2>
+            <p class="text-xs text-gray-500 mb-6">Verification Dare Step</p>
+            <div id="labAnimation" class="w-full h-40 bg-pink-50 rounded-xl relative overflow-hidden flex flex-col items-center justify-center mb-6 border">
+                <i data-lucide="beaker" class="w-12 h-12 text-pink-300 mb-2"></i>
+                <span class="text-[10px] text-pink-400">Analyze real kiss samples</span>
+            </div>
+            
+            <input type="file" id="labUpload" class="hidden" accept="image/*" onchange="handleLabUpload()">
+            <div class="space-y-3">
+                <button onclick="document.getElementById('labUpload').click()" class="premium-btn bg-pink-500 text-xs">
+                    <i data-lucide="upload"></i> Upload Real Lipstick Mark
+                </button>
+                <p class="text-[9px] text-gray-400">Upload a photo of a real lipstick mark (e.g., on paper) for verification.</p>
+                <img id="uploadPreview" class="hidden w-20 h-20 rounded-lg mx-auto object-cover border mt-2">
+            </div>
+            
+            <button id="finalSubmitLab" onclick="submitToLab()" class="premium-btn mt-6 hidden">Submit Sample to Lab ➜</button>
+        </div>
+    </div>
+
+    <div id="page15" class="page-container">
+        <div class="notebook-card text-center">
+            <div class="text-green-500 mb-2">✔ Submission Complete</div>
+            <div class="text-green-500 mb-6">✔ Papers Verified</div>
+            <div class="stamp-approved mb-8">APPROVED BY BOBUUUU 🧿</div>
+            <button onclick="generateCertificate()" class="premium-btn">Get Your Certificate</button>
+        </div>
+    </div>
+
+    <div id="page16" class="page-container">
+    <div id="certificateArea" class="bg-white p-6 rounded-3xl shadow-2xl border-[10px] border-double border-pink-200 text-center relative">
+
+        <h1 class="handwritten text-3xl text-pink-600 mb-1">Official kiss Certificate</h1>
+        <p class="text-[8px] uppercase tracking-widest text-gray-400 mb-4">
+            Eternal Romantic Bond Verification
+        </p>
+
+        <div class="bg-pink-50 p-3 rounded-xl mb-4">
+            <h2 class="text-lg font-bold text-pink-600"> Bobuu 💋 Janaa</h2>
+              <!-- Only 3 Booth Photos -->
+        <div id="certPhotos" class="flex justify-center gap-2 my-4"></div>
+        
+            <p class="text-[9px] text-gray-500"><b>Verified on 24 December 2024</b><br></p> 
+        </div>
+<p>Bobuuu & Janaa are not just lovers,
+they are each other’s safe place and forever home.
+From first blush to endless kisses,
+their love is sealed for a lifetime.💋✨</p>
+     
+        <!-- Digital Signature -->
+        <div class="mt-6">
+            <p class="text-[9px] font-bold mb-1">Digital Signature</p>
+            <img id="certSig" class="w-20 mx-auto border-b border-gray-400">
+        </div>
+
+        <div class="mt-6">
+            <div class="stamp-approved text-xs border-2 p-2">
+                VERIFIED ✔ BY BOBUUU 🧿
+            </div>
+        </div>
+
+        <p class="text-[9px] italic mt-4 text-gray-500">
+            “Distance means nothing when hearts are officially connected.”
+        </p>
+
+    </div>
+
+    <div class="w-full space-y-3 mt-6 px-4">
+        <button onclick="downloadCertificate()" class="premium-btn bg-green-500 text-sm">
+            Download Certificate 📥
+        </button>
+        <button onclick="downloadKissCanvas()" class="premium-btn text-sm">
+            Download Kiss Art 💋
+        </button>
+    </div>
+</div>        <div class="w-full space-y-3 mt-6 px-4">
+            <button onclick="downloadCert()" class="premium-btn bg-green-500 text-sm">Download Certificate 📥</button>
+            <button onclick="location.reload()" class="premium-btn opacity-60 text-xs">Start Over</button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let currentPhotoCount = 0;
+        let capturedPhotos = [];
+        let selectedTint = '#ff4d6d';
+        
+        const quizData = [
+            "Janaa sab workout hoga na??", "Kabhi alag tho nhi hounge na??", "Janaa me apko kesa lga tha jab hum milee the first time??",
+            "what make you suprise when you see me for the first time??", "One forever promise jana??", "Exception match nhi kar paya na janaa ??",
+            "sath me kab chalonge??", "Janaa me apke liye kaya hun??", "Next kissing record kitne min ka ?", "Janaa humesha Bobuu hi rahunga na ??"
+        ];let userAnswers = [];
+
+// Page 7 pe jaate hi sare questions load karega
+function loadAllQuestions() {
+    const container = document.getElementById("allQuestions");
+    container.innerHTML = "";
+
+    quizData.forEach((q, i) => {
+        container.innerHTML += `
+            <div>
+                <label class="font-bold text-xs">${i+1}. ${q}</label>
+                <input 
+                    type="text" 
+                    id="q${i}" 
+                    class="w-full p-2 border-b-2 border-pink-200 bg-pink-50 rounded-lg text-xs mt-1"
+                    placeholder="Your answer..."
+                >
+            </div>
+        `;
+    });
+}
+
+// Submit button dabane par answers collect honge
+function submitAllAnswers() {
+
+    userAnswers = [];
+
+    for(let i = 0; i < quizData.length; i++) {
+
+        const value = document.getElementById("q" + i).value;
+
+        if(!value){
+            alert("Please answer all questions Janaa 💌");
+            return;
+        }
+
+        userAnswers.push(value);
+    }
+
+    nextPage(8); // Next page pe bhej dega
+}
+
+        // Navigation
+        function nextPage(num) {
+            document.querySelectorAll('.page-container').forEach(p => p.classList.remove('active-page'));
+            document.getElementById('page' + num).classList.add('active-page');
+            window.scrollTo(0,0);
+            if(num === 7) loadAllQuestions();
+            if(num === 13) startScanning();
+            
+        }
+
+        function unlockVault() {
+            const pass = document.getElementById('passCode').value.toLowerCase();
+            if(pass === 'mottu') nextPage(2);
+            else alert("Hint: It's the name you call him when he acts like a baby!");
+        }
+
+        // Nicknames
+        const nicknames = ["Mera Babuuu", "Mera Baccha", "Chickudiii", "Rasgulla", "Peppa Pig", "Mottu", "Janaa", "Bagoo"];
+        const container = document.getElementById('bubbleContainer');
+        nicknames.forEach(n => {
+            const span = document.createElement('span');
+            span.className = "bg-pink-100 px-4 py-2 rounded-full text-xs font-bold text-pink-500 shadow-sm cursor-pointer transition-transform";
+            span.innerText = n;
+            span.onclick = () => { span.style.transform = "scale(1.2) rotate(5deg)"; span.style.backgroundColor = "#ffafbd"; span.style.color = "white"; };
+            container.appendChild(span);
+        });
+
+        // Quiz
+                // Camera
+        async function startCamera() {
+            nextPage(9);
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                document.getElementById('webcam').srcObject = stream;
+            } catch (err) { alert("Camera access required for memories!"); }
+        }
+
+        function takePhoto() {
+            if(currentPhotoCount >= 3) return;
+            const video = document.getElementById('webcam');
+            const canvas = document.getElementById('camCanvas');
+            const flash = document.getElementById('shutterFlash');
+            
+            flash.style.opacity = '1';
+            setTimeout(() => flash.style.opacity = '0', 100);
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            const data = canvas.toDataURL('image/png');
+            capturedPhotos.push(data);
+            currentPhotoCount++;
+            
+            const thumb = document.createElement('img');
+            thumb.src = data;
+            thumb.className = "w-12 h-12 rounded-lg border-2 border-white object-cover";
+            document.getElementById('boothGallery').appendChild(thumb);
+            document.getElementById('photoCounter').innerText = `${currentPhotoCount}/3`;
+
+            if(currentPhotoCount === 3) {
+                document.getElementById('captureBtn').style.display = 'none';
+                document.getElementById('boothNext').classList.remove('hidden');
+            }
+        }
+
+        // Tints
+        const tints = ['#ff4d6d', '#c71585', '#ff69b4', '#db7093', '#ff1493', '#cd5c5c', '#e91e63', '#ff85a1', '#8b0000'];
+        const tintGrid = document.getElementById('tintGrid');
+        tints.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = "w-12 h-12 rounded-full border-4 border-white shadow-md transition-all";
+            btn.style.backgroundColor = t;
+            btn.onclick = () => {
+                selectedTint = t;
+                document.querySelectorAll('#tintGrid button').forEach(b => b.style.transform = "scale(1)");
+                btn.style.transform = "scale(1.2)";
+                btn.style.borderColor = "#ffafbd";
+            };
+            tintGrid.appendChild(btn);
+        });
+
+        // Realistic Kiss Canvas
+        function placeKiss(e) {
+            const canvas = document.getElementById('kissCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const kiss = document.createElement('div');
+            kiss.className = "kiss-mark";
+            kiss.style.setProperty('--kiss-color', selectedTint);
+            kiss.style.left = x + 'px';
+            kiss.style.top = y + 'px';
+            // Slight random rotation for natural feel
+            kiss.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 30 - 15}deg)`;
+            canvas.appendChild(kiss);
+        }
+
+        // Signature
+        const sigCanvas = document.getElementById('sigPad');
+        const sigCtx = sigCanvas.getContext('2d');
+        let isDrawing = false;
+        sigCtx.strokeStyle = "#4a4a4a"; sigCtx.lineWidth = 2;
+
+        sigCanvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            const rect = sigCanvas.getBoundingClientRect();
+            sigCtx.beginPath();
+            sigCtx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+        });
+        sigCanvas.addEventListener('touchmove', (e) => {
+            if(!isDrawing) return;
+            const rect = sigCanvas.getBoundingClientRect();
+            sigCtx.lineTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+            sigCtx.stroke();
+            e.preventDefault();
+        });
+        sigCanvas.addEventListener('touchend', () => isDrawing = false);
+
+        function startThumbScan() { document.getElementById('scanLineSig').classList.remove('hidden'); }
+        function endThumbScan() { document.getElementById('scanLineSig').classList.add('hidden'); }
+
+        function verifyLegalPaper() {
+            // Check if signature is empty (rough check)
+            const blank = document.createElement('canvas');
+            blank.width = sigCanvas.width; blank.height = sigCanvas.height;
+            if(sigCanvas.toDataURL() === blank.toDataURL()) return alert("Please sign Janaa to verify!");
+            nextPage(14); // Directly to lab page
+        }
+
+        // Scanning Animation
+        function startScanning() {
+            let progress = 0;
+            const bar = document.getElementById('scanProgress');
+            const interval = setInterval(() => {
+                progress += 5;
+                bar.style.width = progress + "%";
+                if(progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => nextPage(15), 500); // Small delay before approval
+                }
+            }, 200);
+        }
+
+        // Lip Laboratory Upload
+        function handleLabUpload() {
+            const file = document.getElementById('labUpload').files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('uploadPreview');
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                document.getElementById('finalSubmitLab').classList.remove('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function submitToLab() {
+            const btn = document.getElementById('finalSubmitLab');
+            btn.innerText = "Analyzing Sample..."; btn.disabled = true;
+            setTimeout(() => {
+                nextPage(13); // GO TO SCANNING PAGE NOW
+            }, 2500);
+        }
+
+        // Certificate Generation
+        function generateCertificate() {
+    const photoArea = document.getElementById('certPhotos');
+    photoArea.innerHTML = "";
+
+    capturedPhotos.slice(0,3).forEach(src => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.className = "w-16 h-16 object-cover rounded-xl border-2 border-white shadow-md";
+        photoArea.appendChild(img);
+    });
+
+    document.getElementById('certSig').src = sigCanvas.toDataURL();
+    nextPage(16);
+}
+        function downloadCert() {
+            html2canvas(document.querySelector("#certificateArea")).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Our-Eternal-Love-Certificate.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+        async function downloadCertificate() {
+    const canvas = await html2canvas(document.querySelector("#certificateArea"));
+    const link = document.createElement('a');
+    link.download = 'Premium_Soulmate_Certificate.png';
+    link.href = canvas.toDataURL();
+    link.click();
+
+    sendWhatsAppConfirmation();
+}
+
+async function downloadKissCanvas() {
+    const canvas = await html2canvas(document.querySelector("#kissCanvas"));
+    const link = document.createElement('a');
+    link.download = 'My_Real_Kiss_Art.png';
+    link.href = canvas.toDataURL();
+    link.click();
+}
+
+function sendWhatsAppConfirmation(){
+    let msg = `💍 OFFICIAL LOVE VERIFICATION COMPLETE 💍%0A%0A`;
+    msg += `✔ Certificate Approved By Bobuuu 🧿%0A`;
+    msg += `✔ Lip Laboratory Passed 💋%0A%0A`;
+    msg += `--- HER ANSWERS --- %0A`;
+
+    userAnswers.forEach((a,i)=>{
+        msg += `${i+1}. ${quizData[i]}%0A➔ ${a}%0A%0A`;
+    });
+
+    msg += `Forever Yours ❤️`;
+
+    window.open(`https://wa.me/916377775647?text=${msg}`);
+}
+    </script>
+</body>
+</html>
